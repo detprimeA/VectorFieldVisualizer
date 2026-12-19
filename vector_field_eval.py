@@ -31,6 +31,13 @@ class V_field:
        for x in v:
           length += x**2
        return math.sqrt(length)
+
+    def field(self, x_min, x_max, y_min, y_max, density = 10, len_factor = 1, normed = True):
+       step = min(x_max-x_min, y_max-y_min)/(density-1)
+       x_stems = [x_min + (x_max-x_min)*i/(density-1) for i in range(density)]
+       y_stems = [y_min + (y_max-y_min)*i/(density-1) for i in range(density)]
+       stems = np.array([[x,y] for x in x_stems for y in y_stems])
+       return stems
           
           
           
