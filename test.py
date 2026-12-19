@@ -19,8 +19,8 @@ field1 = ve.V_field([[0,1],[-1,0]])
 # #plt.scatter(points[:,0], points[:,1], color = "red", linewidths= 0.05)
 # plt.show()
 
-stem_points = field1.field(-10,10,-5,5, 10)
+stem_points = field1.field(-10,10,-10,10, 17)
 
-plt.scatter(stem_points[:,0], stem_points[:,1])
+plt.scatter(stem_points[:,0], stem_points[:,1], s= 1.5)
 plt.show()
 
