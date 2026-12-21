@@ -36,7 +36,15 @@ class V_field:
        x_stems = [x_min + (x_max-x_min)*i/(density-1) for i in range(density)]
        y_stems = [y_min + (y_max-y_min)*i/(density-1) for i in range(density)]
        stems = np.array([[x,y] for x in x_stems for y in y_stems])
-       return stems
+       values = []
+       for x in stems:
+          value = np.matmul(self.A, x) + self.f
+          length = self.vector_length(value)
+          value = (len_factor/length)*value if normed else value
+          value = value + x
+          values += [value]
+       values = np.array(values)
+       return stems, values
           
           
           
