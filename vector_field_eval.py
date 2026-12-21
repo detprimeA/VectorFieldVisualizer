@@ -6,20 +6,20 @@ class V_field:
         self.A = np.array(A)
         self.f = np.array(f)
 
-    def is_square_ndarray(x) -> bool:
-     return (
-       type(x) is np.ndarray  
-       and x.ndim == 2  
-       and x.shape[0] == x.shape[1]  
-       )
+   #  def is_square_ndarray(x) -> bool:
+   #   return (
+   #     type(x) is np.ndarray  
+   #     and x.ndim == 2  
+   #     and x.shape[0] == x.shape[1]  
+   #     )
 
-    def eval(self, start, n=1000, step = 1, bound = 1e99):
+    def eval(self, start, n=1000, step = 1):
        point = np.array(start)
        points = np.array([point])
        i = 0
        while i<n:
           add = np.matmul(self.A, point) + self.f
-          add = add/self.vector_length(add)
+          add = add/self.vector_length(add) if self.vector_length(add) !=0 else add
           add *= step
           point = point + add
           points = np.append(points, [point], axis=0)
@@ -40,7 +40,7 @@ class V_field:
        for x in stems:
           value = np.matmul(self.A, x) + self.f
           length = self.vector_length(value)
-          value = (len_factor/length)*value if normed else value
+          value = (len_factor/length)*value if normed and length !=0 else value
           value = value + x
           values += [value]
        values = np.array(values)
