@@ -30,9 +30,11 @@ plt.show()
 
 stem_points, stem_directions = field1.field(-10,10,-10,10, normed = True, len_factor=0.5, density= 21)
 
-plt.scatter(stem_points[:,0], stem_points[:,1], s= 2)
-for i in range(len(stem_points)):
-    plt.plot([stem_points[i,0],stem_directions[i,0]], [stem_points[i,1],stem_directions[i,1]],linewidth = 1, color = "green")
-plt.plot(points[:,0], points[:,1], color = "red")
-plt.show()
+# plt.scatter(stem_points[:,0], stem_points[:,1], s= 2)
+# for i in range(len(stem_points)):
+#     plt.plot([stem_points[i,0],stem_directions[i,0]], [stem_points[i,1],stem_directions[i,1]],linewidth = 1, color = "green")
+# plt.plot(points[:,0], points[:,1], color = "red")
+# plt.show()
+
+field1.plot_field()
 

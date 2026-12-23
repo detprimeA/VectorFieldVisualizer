@@ -1,5 +1,7 @@
 import numpy as np
 import math
+import matplotlib.pyplot as plt
+
 
 class V_field:
     def __init__(self, A, f = np.array(0)):
@@ -44,7 +46,15 @@ class V_field:
           value = value + x
           values += [value]
        values = np.array(values)
+       self.field = stems, values 
        return stems, values
+
+    def plot_field(self):
+       stem_points, stem_directions = self.field
+       plt.scatter(stem_points[:,0], stem_points[:,1], s= 2)
+       for i in range(len(stem_points)):
+          plt.plot([stem_points[i,0],stem_directions[i,0]], [stem_points[i,1],stem_directions[i,1]],linewidth = 1, color = "green")
+       plt.show()
           
           
           
