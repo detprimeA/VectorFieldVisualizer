@@ -34,7 +34,7 @@ class V_field:
         self.f = np.array(f)
 
 
-    def eval(self, start, max_distance = 100, n=1000, step = 0.001):
+    def eval_euler(self, start, max_distance = 100, n=1000, step = 0.001):
        """
         Evaluates the initial value problem of the field at a given vector using a simple 
         Forward Euler Method. 
@@ -54,19 +54,59 @@ class V_field:
            array of all evaluated points
         """
        point = np.array(start, dtype=float)
-       points = np.array([point])
+       points = np.zeros((n + 1, len(point)))
+       points[0] = point
        i = 0
        inside_max_distance = True
        while i<n and inside_max_distance:
           add = np.matmul(self.A, point) + self.f
-          add = add/self.vector_length(add) if self.vector_length(add) !=0 else add
+          add = add/np.linalg.norm(add) if np.linalg.norm(add) !=0 else add
           add *= step
           point = point + add
           if max(abs(point[0]-start[0]), abs(point[1]-start[1])) > max_distance:
              inside_max_distance = False
-          points = np.append(points, [point], axis=0)
+          points[i+1] = point
           i+=1
-       return points
+       return points[:i+2]
+
+
+    def eval(self, start, max_distance = 100, n=1000, step = 0.001):
+       """
+        Evaluates the initial value problem of the field at a given vector using the Runge-Kutta Method. 
+
+        Parameters
+        ----------
+        start : list/Numpy array
+            the initial value
+         n = 1000: int, optional 
+            the number of iterations
+         step = 1, float, optional
+            scales the step of each iteration
+
+        Returns
+        -------
+        Numpy array
+           array of all evaluated points
+        """
+       point = np.array(start, dtype=float)
+       points = np.zeros((n + 1, len(point)))
+       points[0] = point
+       i = 0
+       inside_max_distance = True
+       while i<n and inside_max_distance:
+          k1 = np.matmul(self.A,point) + self.f
+          k2 = np.matmul(self.A,point + (step/2)*k1) + self.f
+          k3 = np.matmul(self.A,point + (step/2)*k2) + self.f
+          k4 = np.matmul(self.A,point + step*k3) + self.f
+          add = (k1 + 2*k2 + 2*k3 + k4)/6
+          add = add/np.linalg.norm(add) if np.linalg.norm(add) !=0 else add
+          add *= step
+          point = point + add
+          if max(abs(point[0]-start[0]), abs(point[1]-start[1])) > max_distance:
+             inside_max_distance = False
+          points[i+1] = point
+          i+=1
+       return points[:i+2]
 
     def vector_length(self, v):
        """
@@ -131,7 +171,7 @@ class V_field:
        """
        A simple method plotting the field. 
        """
-       stem_points, stem_directions = self.field
+       stem_points, stem_directions = self.field_values
        plt.scatter(stem_points[:,0], stem_points[:,1], s= 2)
        for i in range(len(stem_points)):
           plt.plot([stem_points[i,0],stem_directions[i,0]], [stem_points[i,1],stem_directions[i,1]],linewidth = 1, color = "green")
@@ -142,6 +182,7 @@ class field_plotter:
       self.fields = np.array(fields)
 
    def plot(self, ncolumns = 3,*initial_points):
+      ncolumns = min(ncolumns, len(self.fields))
       nrows = math.ceil(len(self.fields)/ncolumns)
       fig, axs = plt.subplots(
         nrows, ncolumns, figsize=(5 * ncolumns, 3 * nrows), squeeze=False)
@@ -158,6 +199,10 @@ class field_plotter:
          for k in range(len(stems)):
            plt.plot([stems[k,0],stem_vectors[k,0]], [stems[k,1],stem_vectors[k,1]],linewidth = 1, color = "green")
          i+=1
+      for i in range(len(self.fields) + 1, nrows * ncolumns + 1):
+        plt.delaxes(plt.subplot(nrows, ncolumns, i))
+      plt.tight_layout()
+
       plt.show()
           
           

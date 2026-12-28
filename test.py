@@ -3,7 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 field1 = ve.V_field([[0,1],[-1,0]])
-points = field1.eval([1,1], 10000, 0.001)
+points = field1.eval([1,1],100, 10000, 0.001)
 field2 = ve.V_field([[-1,0],[0,1]])
 points2 = field2.eval([1,1], 100, 10000, 0.001)
 points2a = field2.eval([-3,0.5], 100, 10000, 0.001)
