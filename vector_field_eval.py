@@ -34,10 +34,10 @@ class V_field:
         self.f = np.array(f)
 
 
-    def eval_euler(self, start, max_distance = 100, n=1000, step = 0.001):
+    def eval(self, start, max_distance = 100, n=1000, step = 0.001):
        """
         Evaluates the initial value problem of the field at a given vector using a simple 
-        Forward Euler Method. 
+        Forward Euler Iteration. 
 
         Parameters
         ----------
@@ -70,7 +70,7 @@ class V_field:
        return points[:i+2]
 
 
-    def eval(self, start, max_distance = 100, n=1000, step = 0.001):
+    def eval_rk(self, start, max_distance = 100, n=1000, step = 0.001):
        """
         Evaluates the initial value problem of the field at a given vector using the Runge-Kutta Method. 
 
@@ -88,16 +88,19 @@ class V_field:
         Numpy array
            array of all evaluated points
         """
+       def normalize(v):
+         norm = np.linalg.norm(v)
+         return v / norm if norm != 0 else v
        point = np.array(start, dtype=float)
        points = np.zeros((n + 1, len(point)))
        points[0] = point
        i = 0
        inside_max_distance = True
        while i<n and inside_max_distance:
-          k1 = np.matmul(self.A,point) + self.f
-          k2 = np.matmul(self.A,point + (step/2)*k1) + self.f
-          k3 = np.matmul(self.A,point + (step/2)*k2) + self.f
-          k4 = np.matmul(self.A,point + step*k3) + self.f
+          k1 = normalize(np.matmul(self.A,point) + self.f)
+          k2 = normalize(np.matmul(self.A,point + (step/2)*k1) + self.f)
+          k3 = normalize(np.matmul(self.A,point + (step/2)*k2) + self.f)
+          k4 = normalize(np.matmul(self.A,point + step*k3) + self.f)
           add = (k1 + 2*k2 + 2*k3 + k4)/6
           add = add/np.linalg.norm(add) if np.linalg.norm(add) !=0 else add
           add *= step
@@ -108,24 +111,6 @@ class V_field:
           i+=1
        return points[:i+2]
 
-    def vector_length(self, v):
-       """
-       Evaluates the p2-Norm of an array.  
-       
-       Parameters
-       ----------
-       v: list/Numpy array
-         a vector
-
-       Returns
-       -------
-       Numpy array
-         p2-norm of v
-       """
-       length = 0
-       for x in v:
-          length += x**2
-       return math.sqrt(length)
 
     def field(self, x_min, x_max, y_min, y_max, density = 10, len_factor = 1, normed = True):
        """
@@ -159,7 +144,7 @@ class V_field:
        values = []
        for x in stems:
           value = np.matmul(self.A, x) + self.f
-          length = self.vector_length(value)
+          length = np.linalg.norm(value)
           value = (len_factor/length)*value if normed and length !=0 else value
           value = value + x
           values += [value]
@@ -178,10 +163,35 @@ class V_field:
        plt.show()
 
 class field_plotter:
+   """
+   A class for creating multiplots with several vector fields.
+   """
    def __init__(self, *fields):
+      """
+      Constructor
+
+      Attributes 
+      ----------
+      *fields: tuple of V_field 
+         The vector fields to be included in the multiplot
+      """
       self.fields = np.array(fields)
 
    def plot(self, ncolumns = 3,*initial_points):
+      """
+      Creates the multiplot with several specified initial values
+
+      Attributes
+      ----------
+      ncolumns = 3: int, optional
+         The number of columns of the multiplot
+      *initial_points: lists
+         The initial values
+
+      Returns
+      -------
+      None
+      """
       ncolumns = min(ncolumns, len(self.fields))
       nrows = math.ceil(len(self.fields)/ncolumns)
       fig, axs = plt.subplots(
@@ -198,6 +208,11 @@ class field_plotter:
          plt.scatter(stems[:,0], stems[:,1], s= 2)
          for k in range(len(stems)):
            plt.plot([stems[k,0],stem_vectors[k,0]], [stems[k,1],stem_vectors[k,1]],linewidth = 1, color = "green")
+         for l in initial_points:
+            plt.scatter(l[0], l[1], s= 10, color = "black")
+         plt.title("Field number {}".format(i))
+         plt.xlabel("x")
+         plt.ylabel("y")
          i+=1
       for i in range(len(self.fields) + 1, nrows * ncolumns + 1):
         plt.delaxes(plt.subplot(nrows, ncolumns, i))
